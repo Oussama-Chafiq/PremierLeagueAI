@@ -1,0 +1,29 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='images/icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{# Monogram shield: neutral stand-in for a club crest #}
+{% macro badge(team, side='') -%}
+<span class="badge {{ side }}" aria-hidden="true">{{ team|short }}</span>
+{%- endmacro %}
+
+{# Probability pitch: the width of each zone is the probability of the outcome #}
+{% macro pitch(home, away, probs, predicted) -%}
+{% set titles = {'H': home ~ ' win', 'D': 'Draw', 'A': away ~ ' win'} %}
+<div class="pitch" role="img" aria-label="{% for c in ['H', 'D', 'A'] %}{{ titles[c] }} {{ probs[c]|pct }}. {% endfor %}">
+  <div class="zones">
+    {% for c in ['H', 'D', 'A'] %}<span class="zone zone-{{ c }}" style="--share: {{ '%.4f'|format(probs[c]) }}"></span>{% endfor %}
+  </div>
+  <svg class="lines" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M6 6H594V194H6Z M300 6V194 M6 48H78V152H6 M594 48H522V152H594 M6 76H34V124H6 M594 76H566V124H594"/>
+  </svg>
+  <span class="circle" aria-hidden="true"></span>
+</div>
+<dl class="legend">
+  {% for c in ['H', 'D', 'A'] %}
+  <div class="legend-{{ c }} {{ 'is-top' if c == predicted }}">
+    <dt>{{ titles[c] }}</dt><dd>{{ probs[c]|pct }}</dd>
+  </div>
+  {% endfor %}
+</dl>
+{%- endmacro %}

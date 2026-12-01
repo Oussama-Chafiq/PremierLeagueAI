@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Model analytics{% endblock %}
+{% block content %}
+{% set s = metrics.split %}
+<div class="wrap page">
+  <h1>Model analytics</h1>
+  <p class="lead">Results of the notebook, reproduced by the training script. Test set: {{ '{:,}'.format(s.test) }} matches of seasons {{ s.test_seasons }}, never used to build or select the model.</p>
+
+  <section class="section" aria-labelledby="selected">
+    <h2 id="selected">Selected model: {{ selected.name }}</h2>
+    <dl class="figures">
+      <div class="highlight"><dt>accuracy</dt><dd>{{ selected.test.accuracy|pct }}</dd></div>
+      <div><dt>precision (macro)</dt><dd>{{ selected.test.precision|pct }}</dd></div>
+      <div><dt>recall (macro)</dt><dd>{{ selected.test.recall|pct }}</dd></div>
+      <div><dt>F1-score (macro)</dt><dd>{{ selected.test.f1|pct }}</dd></div>
+    </dl>
+    <p class="note">Chosen with C = {{ selected.params.C }} on validation accuracy ({{ selected.validation.accuracy|pct }}, standard deviation {{ selected.validation.std|pct }}). “Macro” is the plain average of the three results.</p>
+  </section>
+
+  <section class="section" aria-labelledby="comparison">
+    <h2 id="comparison">Model comparison</h2>
+    <div class="charts">
+      <figure class="card"><figcaption>Accuracy: validation and test</figcaption><div class="chart tall"><canvas id="accuracy-chart" aria-label="Validation and test accuracy by model. Values are in the table below." role="img"></canvas></div></figure>
+      <figure class="card"><figcaption>Test precision, recall and F1-score</figcaption><div class="chart tall"><canvas id="prf-chart" aria-label="Precision, recall and F1-score by model. Values are in the table below." role="img"></canvas></div></figure>
+    </div>
+    <div class="table-scroll card flush">
+      <table>
+        <thead><tr><th scope="col">Model</th><th scope="col" class="num">Validation accuracy</th><th scope="col" class="num">Test accuracy</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Recall</th><th scope="col" class="num">F1</th><th scope="col" class="num">Draw recall</th></tr></thead>
+        <tbody>
+          {% for m in metrics.models %}
+          <tr {% if m.selected %}class="is-selected"{% endif %}><th scope="row">{{ m.name }}{% if m.selected %} <span class="tag">selected</span>{% endif %}</th><td class="num">{{ m.validation.accuracy|pct }}</td>{% for k in ['accuracy','precision','recall','f1','draw_recall'] %}<td class="num">{{ m.test[k]|pct }}</td>{% endfor %}</tr>
+          {% endfor %}
+          {% for m in metrics.references %}
+          <tr class="is-reference"><th scope="row">{{ m.name }}</th><td class="num">not applicable</td>{% for k in ['accuracy','precision','recall','f1','draw_recall'] %}<td class="num">{{ m.test[k]|pct }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">“Balanced” versions give more weight to rare results: they find more draws and lose accuracy.</p>
+  </section>
+
+  <section class="section" aria-labelledby="errors">
+    <h2 id="errors">Where the predictions go</h2>
+    <label class="select-label" for="model-select">Model shown below</label>
+    <select id="model-select">{% for m in metrics.models %}<option value="{{ loop.index0 }}" {% if m.selected %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select>
+    <div class="charts">
+      <figure class="card">
+        <figcaption>Confusion matrix</figcaption>
+        <table class="matrix" id="matrix">
+          <thead><tr><td></td><th scope="col">Predicted H</th><th scope="col">Predicted D</th><th scope="col">Predicted A</th></tr></thead>
+          <tbody>{% for c in ['H','D','A'] %}{% set i = loop.index0 %}<tr><th scope="row">Real {{ c }}</th>{% for value in selected.confusion[i] %}<td class="{{ 'diagonal' if loop.index0 == i }}" style="--heat: {{ value / (selected.confusion|map('max')|max) }}">{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+        <p class="note">Outlined cells are correct predictions.</p>
+      </figure>
+      <figure class="card"><figcaption>Prediction distribution</figcaption><div class="chart"><canvas id="distribution-chart" role="img" aria-label="Number of real and predicted results of each type"></canvas></div></figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="per-class">
+    <h2 id="per-class">{{ selected.name }} result by result</h2>
+    <div class="table-scroll card flush">
+      <table>
+        <thead><tr><th scope="col">Real result</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Recall</th><th scope="col" class="num">F1-score</th><th scope="col" class="num">Matches</th></tr></thead>
+        <tbody>{% for c in ['H','D','A'] %}{% set r = metrics.report[c] %}<tr><th scope="row">{{ outcome_names[c] }} ({{ c }})</th><td class="num">{{ r.precision|pct }}</td><td class="num">{{ r.recall|pct }}</td><td class="num">{{ r['f1-score']|pct }}</td><td class="num">{{ r.support|int }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="importance">
+    <h2 id="importance">Most influential variables</h2>
+    <figure class="card"><figcaption>Loss of test accuracy when a variable is shuffled, in percentage points</figcaption><div class="chart tall"><canvas id="importance-chart" role="img" aria-label="Permutation importance of the ten most influential variables"></canvas></div></figure>
+    <p class="note">All losses are small: no single variable dominates.</p>
+  </section>
+
+  <section class="section" aria-labelledby="calibration">
+    <h2 id="calibration">Can the probabilities be trusted?</h2>
+    <p class="prose">This check was added by the web project and is not part of the notebook. It uses the model trained before {{ s.test_seasons[:7] }} on the test matches. The log loss is {{ '%.3f'|format(metrics.calibration.log_loss) }}, better than {{ '%.3f'|format(metrics.calibration.baseline_log_loss) }} for fixed historical frequencies. In each group below, a reliable probability should be close to the observed share.</p>
+    <div class="calibration">
+      {% for c in ['H','D','A'] %}
+      <div class="table-scroll card flush">
+        <table>
+          <caption>{{ outcome_names[c] }}</caption>
+          <thead><tr><th scope="col">Predicted range</th><th scope="col" class="num">Matches</th><th scope="col" class="num">Average predicted</th><th scope="col" class="num">Observed</th></tr></thead>
+          <tbody>{% for b in metrics.calibration.bins[c] %}<tr><th scope="row">{{ (b.low*100)|round|int }} to {{ (b.high*100)|round|int }}%</th><td class="num">{{ b.matches }}</td><td class="num">{{ b.predicted|pct }}</td><td class="num">{{ b.observed|pct }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="note">Home win estimates follow reality reasonably well. Away wins happen more often than predicted in the higher ranges: they were more frequent in the test seasons ({{ s.test_distribution.A|pct }}) than in training ({{ s.train_distribution.A|pct }}). Read every probability as an approximation. The application uses the same model refitted on all {{ '{:,}'.format(metrics.dataset.model_matches) }} matches, as in the notebook.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="chart-data">{{ chart_data|tojson }}</script>
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>
+{% endblock %}

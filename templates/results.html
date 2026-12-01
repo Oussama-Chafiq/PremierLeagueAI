@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, badge, pitch %}
+{% block title %}{{ p.home }} vs {{ p.away }}{% endblock %}
+{% block content %}
+{% set winner = {'H': p.home ~ ' win', 'D': 'Draw', 'A': p.away ~ ' win'}[p.predicted] %}
+{% set top = p.probabilities[p.predicted] %}
+<div class="wrap page">
+  <h1 class="fixture">
+    <span>{{ badge(p.home, 'home') }}{{ p.home }}<small>Home</small></span>
+    <em>vs</em>
+    <span>{{ badge(p.away, 'away') }}{{ p.away }}<small>Away</small></span>
+  </h1>
+
+  <section class="card result result-{{ p.predicted }}" aria-labelledby="outcome">
+    <h2 id="outcome">Predicted outcome: {{ winner }} <span class="code">{{ p.predicted }}</span></h2>
+    {{ pitch(p.home, p.away, p.probabilities, p.predicted) }}
+    <p class="note">Hypothetical match played after {{ metrics.dataset.last_date }}. Probabilities come from the saved {{ predictor.model_name }} model.</p>
+  </section>
+
+  <section class="section" aria-labelledby="why">
+    <h2 id="why">Why this estimate</h2>
+    <p class="prose">{{ winner }} is the most likely of the three results at {{ top|pct }}.
+      {% if top < 0.5 %}That is less than one chance in two: the two other results together are more likely.{% endif %}
+      With every variable at its average, the model would give this result {{ p.average[p.predicted]|pct }}. These variables move it the most:</p>
+    <div class="factors">
+      {% for key, title in [('for', 'Raise this estimate'), ('against', 'Lower this estimate')] %}
+      <div class="card factor-{{ key }}">
+        <h3>{{ title }}</h3>
+        {% if p.factors[key] %}
+        {% set largest = (p.factors['for'] + p.factors['against'])|map(attribute='effect')|map('abs')|max %}
+        <ul>
+          {% for f in p.factors[key] %}
+          <li>
+            <span class="factor-label">{{ f.label }}</span>
+            <strong>{% if f.value is none %}no data (median {{ f.used|reading(f.name) }} used){% else %}{{ f.value|reading(f.name) }}{% endif %}</strong>
+            <span class="meter" aria-hidden="true"><span style="width: {{ (f.effect|abs / largest * 100)|round(1) }}%"></span></span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p>No variable pushes in this direction.</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <p class="note">Bar length shows the weight of each variable in the logistic regression score. Many variables are related to each other, so one factor taken alone can look surprising. “Home minus away” values are negative when the away team is higher.</p>
+  </section>
+
+  <section class="section" aria-labelledby="teams">
+    <h2 id="teams">The two teams before the match</h2>
+    {% set h = p.teams.home %}{% set a = p.teams.away %}
+    <div class="table-scroll card flush">
+      <table class="compare">
+        <thead><tr><th scope="col">{{ p.home }}</th><th scope="col"><span class="sr-only">Indicator</span></th><th scope="col">{{ p.away }}</th></tr></thead>
+        <tbody>
+          <tr>
+            {% for t in [h, a] %}
+            <td><span class="form">{% for r in t.form %}<abbr class="pill pill-{{ r.result }}" title="{{ r.text }}">{{ r.result }}</abbr>{% endfor %}</span></td>
+            {% if loop.first %}<th scope="row">Last 5 matches (oldest first)</th>{% endif %}
+            {% endfor %}
+          </tr>
+          <tr><td>{{ h.rank|int }}</td><th scope="row">League position</th><td>{{ a.rank|int }}</td></tr>
+          <tr><td>{{ h.points }} in {{ h.played }} matches</td><th scope="row">Points this season</th><td>{{ a.points }} in {{ a.played }} matches</td></tr>
+          {% for label, key in [('Goals scored per match (last 5)', 'scored_5'), ('Goals conceded per match (last 5)', 'conceded_5'), ('Shots on target per match (last 5)', 'on_target_5')] %}
+          <tr><td>{{ h[key]|reading(key) }}</td><th scope="row">{{ label }}</th><td>{{ a[key]|reading(key) }}</td></tr>
+          {% endfor %}
+          <tr><td>{{ h.venue_win_rate|reading('taux_lieu') }} at home</td><th scope="row">Win rate at this venue (last 19)</th><td>{{ a.venue_win_rate|reading('taux_lieu') }} away</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="meetings">
+    <h2 id="meetings">Latest meetings</h2>
+    {% if p.meetings %}
+    <ul class="meetings">
+      {% for m in p.meetings %}<li><time>{{ m.date }}</time><span>{{ m.home }}</span><strong>{{ m.score }}</strong><span>{{ m.away }}</span></li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="prose">The dataset contains no previous Premier League meeting between these teams. The model uses the median value for the head-to-head variable.</p>
+    {% endif %}
+  </section>
+
+  <details class="card all-variables">
+    <summary>All {{ p.variables|length }} variables sent to the model</summary>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">Name in the notebook</th><th scope="col" class="num">Value</th></tr></thead>
+        <tbody>{% for v in p.variables %}<tr><td>{{ v.label }}</td><td><code>{{ v.name }}</code></td><td class="num">{{ v.value|reading(v.name) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="actions">
+    <a class="button primary" href="{{ url_for('predict') }}">{{ icon('target') }}Predict another match</a>
+    <a class="button" href="{{ url_for('results', home=p.away, away=p.home) }}">{{ icon('swap') }}Swap home and away</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,581 @@
+{
+  "dataset": {
+    "matches": 11113,
+    "columns": 23,
+    "seasons": 29,
+    "first_season": "1993-94",
+    "last_season": "2021-22",
+    "first_date": "14 August 1993",
+    "last_date": "10 April 2022",
+    "teams": 50,
+    "duplicates": 0,
+    "inconsistent_matches": 3,
+    "missing_stats": 2824,
+    "missing_stats_pct": 25.411680014397554,
+    "model_start": "2000-01",
+    "model_matches": 8289
+  },
+  "split": {
+    "train": 6840,
+    "test": 1449,
+    "train_seasons": "2000-01 to 2017-18",
+    "test_seasons": "2018-19 to 2021-22",
+    "train_distribution": {
+      "H": 0.464327485380117,
+      "D": 0.2559941520467836,
+      "A": 0.2796783625730994
+    },
+    "test_distribution": {
+      "H": 0.432712215320911,
+      "D": 0.2194616977225673,
+      "A": 0.34782608695652173
+    },
+    "test_counts": {
+      "H": 627,
+      "D": 318,
+      "A": 504
+    }
+  },
+  "features": {
+    "candidates": 36,
+    "kept": [
+      "H_pts_5",
+      "H_bp_5",
+      "H_bc_5",
+      "H_tc_5",
+      "H_pts_10",
+      "H_bp_10",
+      "H_bc_10",
+      "H_tc_10",
+      "H_nul_5",
+      "H_def_5",
+      "H_taux_lieu",
+      "A_pts_5",
+      "A_bp_5",
+      "A_bc_5",
+      "A_tc_5",
+      "A_pts_10",
+      "A_bp_10",
+      "A_bc_10",
+      "A_tc_10",
+      "A_nul_5",
+      "A_def_5",
+      "A_taux_lieu",
+      "H_rang",
+      "A_rang",
+      "A_ppm",
+      "h2h_pts",
+      "diff_pts_5",
+      "diff_pts_10",
+      "diff_bp_10",
+      "diff_bc_10",
+      "diff_tc_10",
+      "diff_rang"
+    ],
+    "removed": [
+      {
+        "name": "H_win_5",
+        "similar_to": "H_pts_5",
+        "correlation": 0.964
+      },
+      {
+        "name": "A_win_5",
+        "similar_to": "A_pts_5",
+        "correlation": 0.962
+      },
+      {
+        "name": "H_ppm",
+        "similar_to": "H_rang",
+        "correlation": 0.903
+      },
+      {
+        "name": "diff_ppm",
+        "similar_to": "diff_rang",
+        "correlation": 0.903
+      }
+    ]
+  },
+  "models": [
+    {
+      "name": "Logistic Regression",
+      "balanced": false,
+      "selected": true,
+      "params": {
+        "C": 0.001
+      },
+      "validation": {
+        "train_accuracy": 0.5150818713450293,
+        "accuracy": 0.5259649122807017,
+        "std": 0.0092932790443151,
+        "f1_macro": 0.3747054803412153
+      },
+      "test": {
+        "accuracy": 0.5307108350586611,
+        "precision": 0.35652164972378775,
+        "recall": 0.44126098073466496,
+        "f1": 0.38709442541333766,
+        "draw_recall": 0.0
+      },
+      "confusion": [
+        [
+          519,
+          0,
+          108
+        ],
+        [
+          218,
+          0,
+          100
+        ],
+        [
+          254,
+          0,
+          250
+        ]
+      ]
+    },
+    {
+      "name": "K-Nearest Neighbors",
+      "balanced": false,
+      "selected": false,
+      "params": {
+        "n_neighbors": 151
+      },
+      "validation": {
+        "train_accuracy": 0.5183011695906433,
+        "accuracy": 0.5243859649122807,
+        "std": 0.006620337636530947,
+        "f1_macro": 0.3757862667781665
+      },
+      "test": {
+        "accuracy": 0.515527950310559,
+        "precision": 0.4397326425949548,
+        "recall": 0.42605005700834897,
+        "f1": 0.3784254557347471,
+        "draw_recall": 0.015723270440251572
+      },
+      "confusion": [
+        [
+          539,
+          4,
+          84
+        ],
+        [
+          241,
+          5,
+          72
+        ],
+        [
+          290,
+          11,
+          203
+        ]
+      ]
+    },
+    {
+      "name": "Decision Tree",
+      "balanced": false,
+      "selected": false,
+      "params": {
+        "max_depth": 4,
+        "min_samples_leaf": 1
+      },
+      "validation": {
+        "train_accuracy": 0.5372543859649123,
+        "accuracy": 0.5089473684210526,
+        "std": 0.012680218245328159,
+        "f1_macro": 0.381745248417867
+      },
+      "test": {
+        "accuracy": 0.5148378191856453,
+        "precision": 0.3444795003650027,
+        "recall": 0.42760626313257893,
+        "f1": 0.3745270420177713,
+        "draw_recall": 0.0
+      },
+      "confusion": [
+        [
+          507,
+          0,
+          120
+        ],
+        [
+          219,
+          0,
+          99
+        ],
+        [
+          265,
+          0,
+          239
+        ]
+      ]
+    },
+    {
+      "name": "Random Forest",
+      "balanced": false,
+      "selected": false,
+      "params": {
+        "max_depth": 8,
+        "min_samples_leaf": 20
+      },
+      "validation": {
+        "train_accuracy": 0.5656666666666668,
+        "accuracy": 0.521578947368421,
+        "std": 0.012585197497867328,
+        "f1_macro": 0.3718157747654852
+      },
+      "test": {
+        "accuracy": 0.5217391304347826,
+        "precision": 0.356643699916148,
+        "recall": 0.43058720032404246,
+        "f1": 0.37642650021410073,
+        "draw_recall": 0.0
+      },
+      "confusion": [
+        [
+          535,
+          0,
+          92
+        ],
+        [
+          238,
+          0,
+          80
+        ],
+        [
+          281,
+          2,
+          221
+        ]
+      ]
+    },
+    {
+      "name": "Logistic Regression (balanced)",
+      "balanced": true,
+      "selected": false,
+      "params": {
+        "C": 0.001
+      },
+      "validation": {
+        "train_accuracy": 0.4876461988304094,
+        "accuracy": 0.48245614035087725,
+        "std": 0.018854548473863763,
+        "f1_macro": 0.43451065912525016
+      },
+      "test": {
+        "accuracy": 0.505175983436853,
+        "precision": 0.4437164612921387,
+        "recall": 0.45469508056399804,
+        "f1": 0.44325896065368303,
+        "draw_recall": 0.14465408805031446
+      },
+      "confusion": [
+        [
+          364,
+          89,
+          174
+        ],
+        [
+          125,
+          46,
+          147
+        ],
+        [
+          115,
+          67,
+          322
+        ]
+      ]
+    },
+    {
+      "name": "Decision Tree (balanced)",
+      "balanced": true,
+      "selected": false,
+      "params": {
+        "max_depth": 4,
+        "min_samples_leaf": 1
+      },
+      "validation": {
+        "train_accuracy": 0.4775409356725146,
+        "accuracy": 0.44122807017543864,
+        "std": 0.030839290932012185,
+        "f1_macro": 0.4301139966164539
+      },
+      "test": {
+        "accuracy": 0.44237405106970323,
+        "precision": 0.45248144111356386,
+        "recall": 0.43586304000901815,
+        "f1": 0.42964090569530206,
+        "draw_recall": 0.36163522012578614
+      },
+      "confusion": [
+        [
+          251,
+          197,
+          179
+        ],
+        [
+          68,
+          115,
+          135
+        ],
+        [
+          69,
+          160,
+          275
+        ]
+      ]
+    },
+    {
+      "name": "Random Forest (balanced)",
+      "balanced": true,
+      "selected": false,
+      "params": {
+        "max_depth": 8,
+        "min_samples_leaf": 20
+      },
+      "validation": {
+        "train_accuracy": 0.6159678362573099,
+        "accuracy": 0.47859649122807013,
+        "std": 0.019681990055202422,
+        "f1_macro": 0.4541016123350987
+      },
+      "test": {
+        "accuracy": 0.48378191856452724,
+        "precision": 0.4630602218773909,
+        "recall": 0.459747914191807,
+        "f1": 0.4595792795324571,
+        "draw_recall": 0.32075471698113206
+      },
+      "confusion": [
+        [
+          334,
+          154,
+          139
+        ],
+        [
+          109,
+          102,
+          107
+        ],
+        [
+          106,
+          133,
+          265
+        ]
+      ]
+    }
+  ],
+  "references": [
+    {
+      "name": "Reference: always home win",
+      "test": {
+        "accuracy": 0.432712215320911,
+        "precision": 0.14423740510697033,
+        "recall": 0.3333333333333333,
+        "f1": 0.20134874759152213,
+        "draw_recall": 0.0
+      }
+    },
+    {
+      "name": "Reference: best-ranked team wins",
+      "test": {
+        "accuracy": 0.5106970324361628,
+        "precision": 0.34000266773376014,
+        "recall": 0.4362231335915547,
+        "f1": 0.38130924049198395,
+        "draw_recall": 0.0
+      }
+    }
+  ],
+  "selected": "Logistic Regression",
+  "report": {
+    "H": {
+      "precision": 0.5237134207870837,
+      "recall": 0.8277511961722488,
+      "f1-score": 0.6415327564894932,
+      "support": 627.0
+    },
+    "D": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 318.0
+    },
+    "A": {
+      "precision": 0.5458515283842795,
+      "recall": 0.49603174603174605,
+      "f1-score": 0.5197505197505198,
+      "support": 504.0
+    }
+  },
+  "importance": [
+    {
+      "feature": "H_taux_lieu",
+      "value": 0.010075914423740484
+    },
+    {
+      "feature": "A_taux_lieu",
+      "value": 0.00855762594893028
+    },
+    {
+      "feature": "h2h_pts",
+      "value": 0.004278812974465135
+    },
+    {
+      "feature": "diff_tc_10",
+      "value": 0.0027950310559005987
+    },
+    {
+      "feature": "diff_rang",
+      "value": 0.002346445824706678
+    },
+    {
+      "feature": "A_ppm",
+      "value": 0.002070393374741164
+    },
+    {
+      "feature": "diff_bp_10",
+      "value": 0.0020358868184954916
+    },
+    {
+      "feature": "A_bp_5",
+      "value": 0.001587301587301554
+    },
+    {
+      "feature": "H_pts_5",
+      "value": 0.0013802622498274519
+    },
+    {
+      "feature": "A_bp_10",
+      "value": 0.0013457556935817627
+    }
+  ],
+  "calibration": {
+    "log_loss": 0.9861324211806497,
+    "baseline_log_loss": 1.074170855413757,
+    "bins": {
+      "H": [
+        {
+          "low": 0,
+          "high": 0.2,
+          "matches": 93,
+          "predicted": 0.15847233498614938,
+          "observed": 0.08602150537634409
+        },
+        {
+          "low": 0.2,
+          "high": 0.3,
+          "matches": 198,
+          "predicted": 0.25505917896227176,
+          "observed": 0.29292929292929293
+        },
+        {
+          "low": 0.3,
+          "high": 0.4,
+          "matches": 286,
+          "predicted": 0.35097261701492893,
+          "observed": 0.2902097902097902
+        },
+        {
+          "low": 0.4,
+          "high": 0.5,
+          "matches": 312,
+          "predicted": 0.4491867646170017,
+          "observed": 0.4198717948717949
+        },
+        {
+          "low": 0.5,
+          "high": 0.6,
+          "matches": 279,
+          "predicted": 0.5482843333166687,
+          "observed": 0.5340501792114696
+        },
+        {
+          "low": 0.6,
+          "high": 0.7,
+          "matches": 182,
+          "predicted": 0.6467720038795266,
+          "observed": 0.6373626373626373
+        },
+        {
+          "low": 0.7,
+          "high": 1.0,
+          "matches": 99,
+          "predicted": 0.7531956909213952,
+          "observed": 0.8282828282828283
+        }
+      ],
+      "D": [
+        {
+          "low": 0,
+          "high": 0.2,
+          "matches": 121,
+          "predicted": 0.17391319720041787,
+          "observed": 0.1322314049586777
+        },
+        {
+          "low": 0.2,
+          "high": 0.3,
+          "matches": 1286,
+          "predicted": 0.2599039092580073,
+          "observed": 0.2255054432348367
+        },
+        {
+          "low": 0.3,
+          "high": 0.4,
+          "matches": 42,
+          "predicted": 0.30557186500958167,
+          "observed": 0.2857142857142857
+        }
+      ],
+      "A": [
+        {
+          "low": 0,
+          "high": 0.2,
+          "matches": 420,
+          "predicted": 0.13546705682234342,
+          "observed": 0.15714285714285714
+        },
+        {
+          "low": 0.2,
+          "high": 0.3,
+          "matches": 383,
+          "predicted": 0.24880511937884692,
+          "observed": 0.3028720626631854
+        },
+        {
+          "low": 0.3,
+          "high": 0.4,
+          "matches": 301,
+          "predicted": 0.3477698795336244,
+          "observed": 0.42524916943521596
+        },
+        {
+          "low": 0.4,
+          "high": 0.5,
+          "matches": 201,
+          "predicted": 0.4464859647076972,
+          "observed": 0.4577114427860697
+        },
+        {
+          "low": 0.5,
+          "high": 0.6,
+          "matches": 100,
+          "predicted": 0.5474306749847241,
+          "observed": 0.63
+        },
+        {
+          "low": 0.6,
+          "high": 0.7,
+          "matches": 40,
+          "predicted": 0.6400495086436402,
+          "observed": 0.875
+        }
+      ]
+    }
+  },
+  "sklearn_version": "1.9.1",
+  "dataset_sha256": "d3819f4f8495dd054385f6d30ad977f600f7cbca889effe8b10847e766faa4cd"
+}

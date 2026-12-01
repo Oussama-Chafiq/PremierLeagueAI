@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}About the project{% endblock %}
+{% block content %}
+{% set d = metrics.dataset %}{% set s = metrics.split %}
+<div class="wrap page about">
+  <h1>About the project</h1>
+
+  <section><h2>Objective</h2>
+    <p>Build and evaluate a Machine Learning model that predicts the result of a football match: home win (H), draw (D) or away win (A). This is a supervised classification problem with three classes.</p></section>
+
+  <section><h2>Dataset</h2>
+    <p>{{ '{:,}'.format(d.matches) }} Premier League matches from {{ d.first_date }} to {{ d.last_date }}, {{ d.columns }} columns and {{ d.teams }} teams. Each row gives the teams, the score, the half-time score, the referee and match statistics.</p>
+    <ul>
+      <li>No duplicate match.</li>
+      <li>Match statistics are missing for {{ '{:,}'.format(d.missing_stats) }} matches ({{ '%.1f'|format(d.missing_stats_pct) }}%) before {{ d.model_start }}. Modelling therefore starts in {{ d.model_start }}.</li>
+      <li>{{ d.inconsistent_matches }} matches report more shots on target than shots. Their shot values are set to missing.</li>
+    </ul></section>
+
+  <section><h2>Machine Learning approach</h2>
+    <p>Goals and shots are only known after a match, so using them to predict that match would leak the answer. Every variable is calculated from earlier matches:</p>
+    <ul>
+      <li>points, wins, draws, defeats, goals and shots on target over the last 5 or 10 matches;</li>
+      <li>win rate at home for the home team and away for the visiting team;</li>
+      <li>league position and points per match before kick-off;</li>
+      <li>results of the last 5 meetings between the two teams;</li>
+      <li>differences between the two teams.</li>
+    </ul>
+    <p>{{ metrics.features.candidates }} variables are built. {{ metrics.features.removed|length }} are removed because their correlation with another variable exceeds 0.90, leaving {{ metrics.features.kept|length }}. Missing values are replaced by the median. Variables are standardised for Logistic Regression and K-Nearest Neighbors.</p></section>
+
+  <section><h2>Algorithms tested</h2>
+    <div class="table-scroll card flush"><table class="stack">
+      <thead><tr><th scope="col">Algorithm</th><th scope="col">Principle</th><th scope="col">Best settings</th></tr></thead>
+      <tbody>
+        {% set principles = {'Logistic Regression': 'Computes a probability for each result', 'K-Nearest Neighbors': 'Vote of the most similar past matches', 'Decision Tree': 'Sequence of questions that separates the results', 'Random Forest': 'Vote of many different trees'} %}
+        {% for m in metrics.models if not m.balanced %}<tr><th scope="row">{{ m.name }}</th><td>{{ principles[m.name] }}</td><td>{% for k, v in m.params.items() %}<code>{{ k }} = {{ v }}</code> {% endfor %}</td></tr>{% endfor %}
+      </tbody></table></div></section>
+
+  <section><h2>Evaluation method</h2>
+    <ul>
+      <li>Split by date: {{ '{:,}'.format(s.train) }} training matches ({{ s.train_seasons }}) and {{ '{:,}'.format(s.test) }} test matches ({{ s.test_seasons }}).</li>
+      <li>Time-ordered cross-validation with 5 folds, on the training set only, to choose settings and model.</li>
+      <li>Selection criterion: validation accuracy.</li>
+      <li>Final report: accuracy, precision, recall, F1-score and confusion matrix, compared with two simple rules.</li>
+    </ul></section>
+
+  <section><h2>Selected model</h2>
+    <p>{{ selected.name }} had the best validation accuracy ({{ selected.validation.accuracy|pct }}) and reaches {{ selected.test.accuracy|pct }} on the test set. The gap with the other algorithms is very small. After evaluation, it is refitted on all matches since {{ d.model_start }} for this application.</p></section>
+
+  <section><h2>Limitations</h2>
+    <ul>
+      <li>Draws are not predicted: the model found none of the {{ s.test_counts.D }} draws of the test set.</li>
+      <li>The improvement over simple rules is small.</li>
+      <li>The comparison with betting odds asked by the project subject was not done: the dataset contains no odds.</li>
+      <li>No information about players, injuries, transfers or schedule.</li>
+      <li>The data stops on {{ d.last_date }} and only covers Premier League matches. Predictions describe the teams at that date.</li>
+    </ul></section>
+</div>
+{% endblock %}

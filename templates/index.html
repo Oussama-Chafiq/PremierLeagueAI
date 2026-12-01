@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, badge, pitch %}
+{% block content %}
+{% set d = metrics.dataset %}
+{% set best_rule = references[1] %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1><span>Predict.</span> <span>Analyze.</span> <span>Understand.</span></h1>
+      <p class="lead">A Machine Learning model estimates whether a Premier League match ends in a home win, a draw or an away win, using only what happened in earlier matches.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ url_for('predict') }}">{{ icon('target') }}Predict a Match</a>
+        <a class="button" href="{{ url_for('analytics') }}">{{ icon('chart') }}See model analytics</a>
+      </div>
+    </div>
+
+    <article class="card sample">
+      <h2 class="fixture small">
+        <span>{{ badge(sample.home, 'home') }}{{ sample.home }}</span>
+        <em>vs</em>
+        <span>{{ badge(sample.away, 'away') }}{{ sample.away }}</span>
+      </h2>
+      {{ pitch(sample.home, sample.away, sample.probabilities, sample.predicted) }}
+      <p class="note">Live output of the model for the top two teams of the table, as of {{ d.last_date }}.</p>
+      <a class="text-link" href="{{ url_for('results', home=sample.home, away=sample.away) }}">Why this estimate?</a>
+    </article>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2>The project in figures</h2>
+  <dl class="figures">
+    <div><dt>matches in the dataset, {{ d.first_season }} to {{ d.last_season }}</dt><dd>{{ '{:,}'.format(d.matches) }}</dd></div>
+    <div><dt>matches used for modelling, from {{ d.model_start }}</dt><dd>{{ '{:,}'.format(d.model_matches) }}</dd></div>
+    <div><dt>variables in the model, built from past matches</dt><dd>{{ metrics.features.kept|length }}</dd></div>
+    <div class="highlight"><dt>test accuracy of {{ selected.name }}</dt><dd>{{ selected.test.accuracy|pct }}</dd></div>
+  </dl>
+  <p class="verdict">On {{ '{:,}'.format(metrics.split.test) }} unseen matches, the model is {{ '%.1f'|format((selected.test.accuracy - best_rule.test.accuracy) * 100) }} points ahead of the simple rule “the best-ranked team wins” ({{ best_rule.test.accuracy|pct }}). The gain is real but modest, and draws remain the hardest result: the selected model never predicted one on the test set.</p>
+</section>
+
+<section class="wrap section">
+  <h2>From raw results to a prediction</h2>
+  <ol class="steps">
+    <li><h3>Clean the data</h3><p>No duplicate match. {{ d.inconsistent_matches }} impossible shot counts are set to missing.</p></li>
+    <li><h3>Build variables</h3><p>Form, league position, home and away record and head-to-head: {{ metrics.features.candidates }} candidates, {{ metrics.features.kept|length }} kept.</p></li>
+    <li><h3>Compare algorithms</h3><p>Logistic Regression, K-Nearest Neighbors, Decision Tree and Random Forest.</p></li>
+    <li><h3>Select by validation</h3><p>Time-ordered cross-validation picks {{ metrics.selected }} ({{ selected.validation.accuracy|pct }}).</p></li>
+    <li><h3>Test on the future</h3><p>Seasons {{ metrics.split.test_seasons }} were kept aside for the final score.</p></li>
+  </ol>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% from '_macros.html' import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1233">
+  <title>{% block title %}Home{% endblock %} | Premier League AI</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}" type="image/svg+xml">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="40" height="40">
+        <span><strong>Premier League AI</strong><small>Match Predictor</small></span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">
+        {{ icon('menu') }}<span class="sr-only">Menu</span>
+      </button>
+      <nav id="menu" aria-label="Main">
+        {% for endpoint, label, symbol in [('index', 'Home', 'home'), ('predict', 'Predict a match', 'target'),
+                                           ('analytics', 'Model analytics', 'chart'), ('about', 'About', 'info')] %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (endpoint == 'predict' and request.endpoint == 'results') %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>Machine Learning project by Chafiq Oussama and Eljaati Yahya, EMSI Marrakech.</p>
+      <p>Academic work, not affiliated with the Premier League or any club. Predictions are statistical estimates, not betting advice.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, badge %}
+{% block title %}Predict a match{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <h1>Predict a match</h1>
+  <p class="lead">Choose the two teams. The {{ metrics.features.kept|length }} variables the model needs are calculated automatically from the match history up to {{ metrics.dataset.last_date }}.</p>
+
+  <p class="alert" role="alert" id="form-error" {% if not error %}hidden{% endif %}>{{ icon('alert') }}<span>{{ error or '' }}</span></p>
+
+  <form method="post" action="{{ url_for('predict') }}" id="match-form" novalidate>
+    <div class="pickers">
+      {% for field, title, chosen in [('home', 'Home team', home), ('away', 'Away team', away)] %}
+      <fieldset class="picker picker-{{ field }}">
+        <legend>{{ title }}</legend>
+        <div class="team-grid">
+          {% for team in teams %}
+          <label class="team">
+            <input type="radio" name="{{ field }}" value="{{ team }}" {% if team == chosen %}checked{% endif %} required>
+            <span>{{ badge(team, field) }}<span class="team-name">{{ team }}</span></span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+
+    <div class="matchbar">
+      <p aria-live="polite"><strong data-chosen="home">Home team</strong> <em>vs</em> <strong data-chosen="away">Away team</strong></p>
+      <button class="button" type="button" id="swap">{{ icon('swap') }}Swap</button>
+      <button class="button primary" type="submit">{{ icon('target') }}<span class="submit-label">Predict Match</span></button>
+    </div>
+  </form>
+  <p class="note">Only teams of the {{ predictor.season }} season are listed, because the league position is one of the model variables.</p>
+</div>
+{% endblock %}
